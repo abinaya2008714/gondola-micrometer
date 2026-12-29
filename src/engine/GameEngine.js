@@ -164,14 +164,23 @@ export class GameEngine {
 
   nextChallenge() {
     const { level } = this.state.getState();
-    const nodes =
-      level === 1
-        ? [12.5]
-        : [
-            Number(((Math.floor(Math.random() * 600) + 200) * 0.01).toFixed(2)),
-            Number(((Math.floor(Math.random() * 600) + 900) * 0.01).toFixed(2)),
-            Number(((Math.floor(Math.random() * 700) + 1600) * 0.01).toFixed(2)),
-          ];
+    let nodes;
+    if (level === 1) {
+      nodes = [12.5];
+    } else if (level === 2) {
+      nodes = [
+        Number(((Math.floor(Math.random() * 600) + 200) * 0.01).toFixed(2)),
+        Number(((Math.floor(Math.random() * 600) + 900) * 0.01).toFixed(2)),
+        Number(((Math.floor(Math.random() * 700) + 1600) * 0.01).toFixed(2)),
+      ];
+    } else {
+      nodes = [
+        Number(((Math.floor(Math.random() * 400) + 150) * 0.01).toFixed(2)),
+        Number(((Math.floor(Math.random() * 400) + 700) * 0.01).toFixed(2)),
+        Number(((Math.floor(Math.random() * 400) + 1300) * 0.01).toFixed(2)),
+        Number(((Math.floor(Math.random() * 500) + 1900) * 0.01).toFixed(2)),
+      ];
+    }
 
     this.state.setState({
       calibrationNodes: nodes,
@@ -268,7 +277,7 @@ export class GameEngine {
 
     this.scene.setMicrometerReading(readingMm, targetMm, toleranceMm);
     // Calm mountain tramway in Level 1 (gentle wind)
-    this.scene.update(dt, level === 1 ? 0.25 : 1);
+    this.scene.update(dt, level === 1 ? 0.25 : 1, level);
     this._updateMarbles(dt);
 
     if (level === 1 && tutorialStep > 0) {

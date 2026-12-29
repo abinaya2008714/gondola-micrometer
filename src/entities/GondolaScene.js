@@ -1,6 +1,7 @@
 export class GondolaScene {
   constructor() {
     this.time = 0;
+    this.level = 1;
     this.bridgeOffsetY = 0;
     this.bridgeSwayY = 0;
     this.windForce = 0; // -1..1
@@ -51,8 +52,20 @@ export class GondolaScene {
     this.isBridgeAligned = Math.abs(readingMm - targetMm) <= toleranceMm;
   }
 
-  update(dt, windScale = 1) {
+  update(dt, windScale = 1, level = 1) {
     this.time += dt;
+    this.level = level;
+    if (level >= 3 && this.marbles.length < 3) {
+      this.marbles.push({
+        x: 420,
+        y: 110,
+        vx: 115,
+        vy: 0,
+        r: 9,
+        angle: 0,
+        color: '#22c55e',
+      });
+    }
     this.windForce =
       (Math.sin(this.time * 0.9) * 0.65 + Math.sin(this.time * 2.3) * 0.35) *
       windScale;
@@ -78,6 +91,23 @@ export class GondolaScene {
       { x: width * 0.14, y: height * 0.7 - 10, r: 12, spinSpeed: 2.2 },
       { x: width * 0.86, y: height * 0.7 - 10, r: 12, spinSpeed: -2.2 },
     ];
+    if (this.level >= 3) {
+      sheaves.push({
+        x: width * 0.5,
+        y: height * 0.62,
+        r: 14,
+        spinSpeed: 2.6,
+      });
+    }
+    const rects = [...platforms, bridge];
+    if (this.level >= 3) {
+      rects.push({
+        x: width * 0.34,
+        y: height * 0.64 - this.bridgeOffsetY * 0.5 + this.bridgeSwayY,
+        w: width * 0.32,
+        h: 8,
+      });
+    }
     const mirrorCenters = [
       { cx: width * 0.07, cy: height * 0.56, halfLen: 34 },
       { cx: width * 0.93, cy: height * 0.56, halfLen: 34 },
@@ -99,7 +129,7 @@ export class GondolaScene {
       };
     });
 
-    return { floorY, rects: [...platforms, bridge], sheaves, mirrors };
+    return { floorY, rects, sheaves, mirrors };
   }
 
   render(ctx, width, height) {

@@ -55,21 +55,62 @@ export class GameEngine {
   _bindEvents() {
     this.canvas.addEventListener('pointerdown', (e) => {
       if (this.state.getState().status !== 'playing') return;
+      const rect = this.canvas.getBoundingClientRect();
+      const hit = this.micrometer.hitTest(
+        e.clientX - rect.left,
+        e.clientY - rect.top,
+        this.width,
+        this.height
+      );
+
+      if (hit === 'lockSwitch') {
+        const isLocked = this.micrometer.toggleLock();
+        this.state.setState({ isLocked });
+        this._showFeedback(
+          isLocked ? 'Spindle locked' : 'Spindle unlocked',
+          isLocked ? 'error' : 'success'
+        );
+        return;
+      }
+
+      if (hit === 'ratchet') {
+        if (this.micrometer.adjustMm(0.01)) {
+          this.state.setState({ readingMm: this.micrometer.getReadingMm() });
+        }
+        return;
+      }
+
+      this.micrometer.activePart = hit || 'thimble';
       this.isDragging = true;
       this.lastPointerX = e.clientX;
       this.canvas.setPointerCapture(e.pointerId);
     });
 
     this.canvas.addEventListener('pointermove', (e) => {
-      if (!this.isDragging) return;
+      const rect = this.canvas.getBoundingClientRect();
+      if (!this.isDragging) {
+        const hit = this.micrometer.hitTest(
+          e.clientX - rect.left,
+          e.clientY - rect.top,
+          this.width,
+          this.height
+        );
+        this.micrometer.hoveredPart = hit;
+        this.canvas.style.cursor = hit ? 'pointer' : 'grab';
+        return;
+      }
+
       const dx = e.clientX - this.lastPointerX;
       this.lastPointerX = e.clientX;
-      this.micrometer.adjustByPixels(dx);
-      this.state.setState({ readingMm: this.micrometer.getReadingMm() });
+      const sensitivity = this.micrometer.activePart === 'dial' ? 0.5 : 1;
+      if (this.micrometer.adjustByPixels(dx * sensitivity)) {
+        this.state.setState({ readingMm: this.micrometer.getReadingMm() });
+      }
     });
 
     const endDrag = (e) => {
       this.isDragging = false;
+      this.micrometer.activePart = null;
       if (this.canvas.hasPointerCapture(e.pointerId)) {
         this.canvas.releasePointerCapture(e.pointerId);
       }

@@ -7,6 +7,7 @@ export class GameState {
       targetMm: 0,
       readingMm: 0,
       toleranceMm: 0.01,
+      isLocked: false,
       feedback: null, // { message: string, type: 'success' | 'error' } | null
     };
     this._listeners = new Set();

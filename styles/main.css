@@ -91,6 +91,19 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.status-badge {
+  font-size: 0.78rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+  background-color: rgba(245, 158, 11, 0.18);
+  color: var(--warning);
+}
+
+.status-badge.aligned {
+  background-color: rgba(34, 197, 94, 0.18);
+  color: var(--success);
+}
+
 .hud-actions {
   display: flex;
   gap: 0.5rem;

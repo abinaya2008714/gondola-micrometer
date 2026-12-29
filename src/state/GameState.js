@@ -6,6 +6,7 @@ export class GameState {
       streak: 0,
       targetMm: 0,
       readingMm: 0,
+      calibrationOffsetMm: 0,
       toleranceMm: 0.01,
       isLocked: false,
       feedback: null, // { message: string, type: 'success' | 'error' } | null

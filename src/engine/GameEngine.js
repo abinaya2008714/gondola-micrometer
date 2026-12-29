@@ -1,5 +1,6 @@
 import { Micrometer } from '../entities/Micrometer.js';
 import { GondolaScene } from '../entities/GondolaScene.js';
+import { CollisionSystem } from '../physics/CollisionSystem.js';
 
 export class GameEngine {
   constructor({ canvas, state }) {
@@ -222,6 +223,7 @@ export class GameEngine {
 
   update(dt) {
     this.scene.update(dt);
+    this._updateMarbles(dt);
     if (this.state.getState().status !== 'playing') return;
 
     let dir = 0;
@@ -235,6 +237,33 @@ export class GameEngine {
       if (readingMm !== this.state.getState().readingMm) {
         this.state.setState({ readingMm });
       }
+    }
+  }
+
+  _updateMarbles(dt) {
+    const gravity = 320;
+    const { floorY, rects, sheaves, mirrors } = this.scene.getColliders(
+      this.width,
+      this.height
+    );
+
+    for (const marble of this.scene.marbles) {
+      marble.vy += gravity * dt;
+      marble.x += marble.vx * dt;
+      marble.y += marble.vy * dt;
+
+      for (const rect of rects) {
+        CollisionSystem.resolveRect(marble, rect);
+      }
+      for (const sheave of sheaves) {
+        CollisionSystem.resolveSheave(marble, sheave);
+      }
+      for (const mirror of mirrors) {
+        if (CollisionSystem.resolveMirror(marble, mirror)) {
+          this.scene.mirrorFlashes[mirror.index] = 1;
+        }
+      }
+      CollisionSystem.resolveBoundary(marble, this.width, this.height, floorY);
     }
   }
 

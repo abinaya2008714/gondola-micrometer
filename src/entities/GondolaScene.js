@@ -1,10 +1,56 @@
 export class GondolaScene {
   constructor() {
     this.time = 0;
+    this.marbles = [
+      { x: 140, y: 120, vx: 95, vy: 0, r: 9, color: '#38bdf8' },
+      { x: 760, y: 140, vx: -85, vy: 0, r: 9, color: '#f59e0b' },
+    ];
+    this.mirrorFlashes = [0, 0];
   }
 
   update(dt) {
     this.time += dt;
+    for (let i = 0; i < this.mirrorFlashes.length; i++) {
+      this.mirrorFlashes[i] = Math.max(0, this.mirrorFlashes[i] - dt * 3);
+    }
+  }
+
+  getColliders(width, height) {
+    const floorY = height * 0.84;
+    const platforms = [
+      { x: width * 0.06, y: height * 0.7, w: width * 0.16, h: 18 },
+      { x: width * 0.78, y: height * 0.7, w: width * 0.16, h: 18 },
+    ];
+    const bridge = {
+      x: width * 0.22,
+      y: height * 0.74,
+      w: width * 0.56,
+      h: 8,
+    };
+    const sheaves = [
+      { x: width * 0.14, y: height * 0.7 - 10, r: 12, spinSpeed: 2.2 },
+      { x: width * 0.86, y: height * 0.7 - 10, r: 12, spinSpeed: -2.2 },
+    ];
+    const mirrors = [
+      {
+        x1: width * 0.04,
+        y1: height * 0.52,
+        x2: width * 0.1,
+        y2: height * 0.62,
+        flash: this.mirrorFlashes[0],
+        index: 0,
+      },
+      {
+        x1: width * 0.9,
+        y1: height * 0.62,
+        x2: width * 0.96,
+        y2: height * 0.52,
+        flash: this.mirrorFlashes[1],
+        index: 1,
+      },
+    ];
+
+    return { floorY, rects: [...platforms, bridge], sheaves, mirrors };
   }
 
   render(ctx, width, height) {
@@ -13,7 +59,9 @@ export class GondolaScene {
     this._drawMarblePathways(ctx, width, height);
     this._drawNarrowBridge(ctx, width, height);
     this._drawMechanicalPlatforms(ctx, width, height);
+    this._drawMirrorPanels(ctx, width, height);
     this._drawCableLinesAndGondolas(ctx, width, height);
+    this._drawRollingMarbles(ctx);
     ctx.restore();
   }
 
@@ -214,5 +262,29 @@ export class GondolaScene {
     ctx.fillStyle = 'rgba(186, 230, 253, 0.7)';
     ctx.fillRect(gx - 13, gy + 22, 10, 10);
     ctx.fillRect(gx + 3, gy + 22, 10, 10);
+  }
+
+  _drawMirrorPanels(ctx, width, height) {
+    const { mirrors } = this.getColliders(width, height);
+    for (const m of mirrors) {
+      ctx.strokeStyle = m.flash > 0 ? '#f8fafc' : '#7dd3fc';
+      ctx.lineWidth = m.flash > 0 ? 5 : 3;
+      ctx.beginPath();
+      ctx.moveTo(m.x1, m.y1);
+      ctx.lineTo(m.x2, m.y2);
+      ctx.stroke();
+    }
+  }
+
+  _drawRollingMarbles(ctx) {
+    for (const m of this.marbles) {
+      ctx.fillStyle = m.color;
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
   }
 }

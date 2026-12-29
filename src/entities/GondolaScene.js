@@ -108,6 +108,14 @@ export class GondolaScene {
         h: 8,
       });
     }
+    if (this.level >= 4) {
+      rects.push({
+        x: width * 0.24,
+        y: height * 0.56 + this.bridgeOffsetY * 0.35 + this.bridgeSwayY * 1.2,
+        w: width * 0.52,
+        h: 6,
+      });
+    }
     const mirrorCenters = [
       { cx: width * 0.07, cy: height * 0.56, halfLen: 34 },
       { cx: width * 0.93, cy: height * 0.56, halfLen: 34 },

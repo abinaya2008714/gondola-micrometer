@@ -173,12 +173,20 @@ export class GameEngine {
         Number(((Math.floor(Math.random() * 600) + 900) * 0.01).toFixed(2)),
         Number(((Math.floor(Math.random() * 700) + 1600) * 0.01).toFixed(2)),
       ];
-    } else {
+    } else if (level === 3) {
       nodes = [
         Number(((Math.floor(Math.random() * 400) + 150) * 0.01).toFixed(2)),
         Number(((Math.floor(Math.random() * 400) + 700) * 0.01).toFixed(2)),
         Number(((Math.floor(Math.random() * 400) + 1300) * 0.01).toFixed(2)),
         Number(((Math.floor(Math.random() * 500) + 1900) * 0.01).toFixed(2)),
+      ];
+    } else {
+      nodes = [
+        Number(((Math.floor(Math.random() * 350) + 150) * 0.01).toFixed(2)),
+        Number(((Math.floor(Math.random() * 350) + 600) * 0.01).toFixed(2)),
+        Number(((Math.floor(Math.random() * 350) + 1050) * 0.01).toFixed(2)),
+        Number(((Math.floor(Math.random() * 350) + 1500) * 0.01).toFixed(2)),
+        Number(((Math.floor(Math.random() * 450) + 1950) * 0.01).toFixed(2)),
       ];
     }
 
@@ -276,8 +284,9 @@ export class GameEngine {
     const readingMm = this.micrometer.getReadingMm();
 
     this.scene.setMicrometerReading(readingMm, targetMm, toleranceMm);
-    // Calm mountain tramway in Level 1 (gentle wind)
-    this.scene.update(dt, level === 1 ? 0.25 : 1, level);
+    // Calm mountain tramway in Level 1, stronger crosswinds in Level 4+
+    const windScale = level === 1 ? 0.25 : level >= 4 ? 1.65 : 1;
+    this.scene.update(dt, windScale, level);
     this._updateMarbles(dt);
 
     if (level === 1 && tutorialStep > 0) {

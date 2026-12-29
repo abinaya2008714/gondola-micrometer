@@ -2,6 +2,8 @@ export class GondolaScene {
   constructor() {
     this.time = 0;
     this.bridgeOffsetY = 0;
+    this.bridgeSwayY = 0;
+    this.windForce = 0; // -1..1
     this.sheaveAngle = 0;
     this.isBridgeAligned = false;
     this.marbles = [
@@ -51,6 +53,9 @@ export class GondolaScene {
 
   update(dt) {
     this.time += dt;
+    this.windForce =
+      Math.sin(this.time * 0.9) * 0.65 + Math.sin(this.time * 2.3) * 0.35;
+    this.bridgeSwayY = this.windForce * 6;
     for (let i = 0; i < this.mirrorFlashes.length; i++) {
       this.mirrorFlashes[i] = Math.max(0, this.mirrorFlashes[i] - dt * 3);
     }
@@ -64,7 +69,7 @@ export class GondolaScene {
     ];
     const bridge = {
       x: width * 0.22,
-      y: height * 0.74 + this.bridgeOffsetY,
+      y: height * 0.74 + this.bridgeOffsetY + this.bridgeSwayY,
       w: width * 0.56,
       h: 8,
     };
@@ -191,7 +196,7 @@ export class GondolaScene {
   _drawNarrowBridge(ctx, width, height) {
     const leftX = width * 0.22;
     const rightX = width * 0.78;
-    const deckY = height * 0.74 + this.bridgeOffsetY;
+    const deckY = height * 0.74 + this.bridgeOffsetY + this.bridgeSwayY;
 
     // Hoist cables from mechanical platform sheaves to bridge ends
     ctx.strokeStyle = '#94a3b8';
@@ -277,20 +282,21 @@ export class GondolaScene {
     const startY = height * 0.16;
     const endX = width;
     const endY = height * 0.11;
+    const cableSagY = height * 0.21 + this.windForce * 14;
 
     // Upper haulage cable & lower track cable
     ctx.strokeStyle = 'rgba(203, 213, 225, 0.55)';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(startX, startY);
-    ctx.quadraticCurveTo(width * 0.5, height * 0.21, endX, endY);
+    ctx.quadraticCurveTo(width * 0.5, cableSagY, endX, endY);
     ctx.stroke();
 
     ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(startX, startY + 10);
-    ctx.quadraticCurveTo(width * 0.5, height * 0.22, endX, endY + 10);
+    ctx.quadraticCurveTo(width * 0.5, cableSagY + 10, endX, endY + 10);
     ctx.stroke();
 
     // Two animated gondolas gliding along the cable

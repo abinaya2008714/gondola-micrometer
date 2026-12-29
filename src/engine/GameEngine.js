@@ -263,6 +263,7 @@ export class GameEngine {
     );
 
     for (const marble of this.scene.marbles) {
+      marble.vx += this.scene.windForce * 45 * dt;
       marble.vy += gravity * dt;
       marble.x += marble.vx * dt;
       marble.y += marble.vy * dt;

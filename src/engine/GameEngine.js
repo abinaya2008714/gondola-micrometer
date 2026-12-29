@@ -242,24 +242,40 @@ export class GameEngine {
       } else {
         const flawlessBonus = failedAttempts === 0 ? 200 : 0;
         const gained = accuracyBonus + streakBonus + marbleBonus + flawlessBonus;
+        const isFinalLevel = level >= 5;
+
         this.state.setState({
           score: score + gained,
           streak: nextStreak,
           failedAttempts: 0,
-          level: level + 1,
+          level: isFinalLevel ? 5 : level + 1,
           tutorialStep: 0,
+          status: isFinalLevel ? 'won' : 'playing',
         });
-        const flawlessTag = flawlessBonus > 0 ? ' [Flawless +200]' : '';
-        this._showFeedback(
-          `Level ${level} complete! (+${gained} pts)${flawlessTag}`,
-          'success'
-        );
-        this.nextChallenge();
+
+        if (!isFinalLevel) {
+          const flawlessTag = flawlessBonus > 0 ? ' [Flawless +200]' : '';
+          this._showFeedback(
+            `Level ${level} complete! (+${gained} pts)${flawlessTag}`,
+            'success'
+          );
+          this.nextChallenge();
+        }
       }
     } else {
+      const nextFails = failedAttempts + 1;
+      const { maxFailedAttempts } = this.state.getState();
+      if (nextFails >= maxFailedAttempts) {
+        this.state.setState({
+          streak: 0,
+          failedAttempts: nextFails,
+          status: 'lost',
+        });
+        return;
+      }
       this.state.setState({
         streak: 0,
-        failedAttempts: failedAttempts + 1,
+        failedAttempts: nextFails,
       });
       const direction =
         current < targetMm
@@ -278,6 +294,24 @@ export class GameEngine {
 
   releaseMarble() {
     this.scene.releaseMarble(this.width);
+  }
+
+  restartGame() {
+    this.micrometer.isLocked = false;
+    this.micrometer.setReadingMm(0);
+    this.scene.resetComponents();
+    this.state.setState({
+      status: 'playing',
+      level: 1,
+      tutorialStep: 1,
+      score: 0,
+      streak: 0,
+      failedAttempts: 0,
+      isLocked: false,
+      readingMm: 0,
+      feedback: null,
+    });
+    this.nextChallenge();
   }
 
   reset() {

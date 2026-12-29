@@ -1,7 +1,7 @@
 export class GameState {
   constructor() {
     this._state = {
-      status: 'playing', // 'playing' | 'paused'
+      status: 'playing', // 'playing' | 'paused' | 'won' | 'lost'
       level: 1,
       tutorialStep: 1, // 1: adjust thimble, 2: align bridge, 3: check reading, 0: complete
       calibrationNodes: [12.5],
@@ -9,6 +9,7 @@ export class GameState {
       score: 0,
       streak: 0,
       failedAttempts: 0,
+      maxFailedAttempts: 5,
       targetMm: 0,
       readingMm: 0,
       calibrationOffsetMm: 0,

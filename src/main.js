@@ -15,6 +15,11 @@ const scoreValueEl = document.getElementById('score-value');
 const feedbackBannerEl = document.getElementById('feedback-banner');
 const tutorialCardEl = document.getElementById('tutorial-card');
 const tutorialTextEl = document.getElementById('tutorial-text');
+const endModalEl = document.getElementById('end-modal');
+const endTitleEl = document.getElementById('end-title');
+const endMessageEl = document.getElementById('end-message');
+const endSummaryEl = document.getElementById('end-summary');
+const btnRestart = document.getElementById('btn-restart');
 const btnRelease = document.getElementById('btn-release');
 const btnCheck = document.getElementById('btn-check');
 const btnReset = document.getElementById('btn-reset');
@@ -69,8 +74,28 @@ state.subscribe((snapshot) => {
   } else {
     tutorialCardEl.className = 'tutorial-card hidden';
   }
+
+  if (snapshot.status === 'won' || snapshot.status === 'lost') {
+    endModalEl.className = 'modal-overlay';
+    const won = snapshot.status === 'won';
+    endTitleEl.textContent = won
+      ? 'All 5 Tramway Levels Calibrated!'
+      : 'Calibration Failed';
+    endMessageEl.textContent = won
+      ? 'You mastered metric micrometer readings, 45° mirror deflections, and crosswind bridge alignment.'
+      : `You reached ${snapshot.failedAttempts}/${snapshot.maxFailedAttempts} failed calibration attempts.`;
+    endSummaryEl.innerHTML = `
+      <div><strong>Final Score:</strong> ${snapshot.score} pts</div>
+      <div><strong>Level Reached:</strong> ${snapshot.level} / 5</div>
+      <div><strong>Failed Attempts:</strong> ${snapshot.failedAttempts}</div>
+      <div><strong>Key Takeaway:</strong> 1 full thimble revolution = 0.50 mm (360°).</div>
+    `;
+  } else {
+    endModalEl.className = 'modal-overlay hidden';
+  }
 });
 
+btnRestart.addEventListener('click', () => engine.restartGame());
 btnRelease.addEventListener('click', () => engine.releaseMarble());
 btnCheck.addEventListener('click', () => engine.checkReading());
 btnReset.addEventListener('click', () => engine.reset());

@@ -11,6 +11,7 @@ const scoreValueEl = document.getElementById('score-value');
 const feedbackBannerEl = document.getElementById('feedback-banner');
 const tutorialCardEl = document.getElementById('tutorial-card');
 const tutorialTextEl = document.getElementById('tutorial-text');
+const btnRelease = document.getElementById('btn-release');
 const btnCheck = document.getElementById('btn-check');
 const btnReset = document.getElementById('btn-reset');
 
@@ -61,6 +62,7 @@ state.subscribe((snapshot) => {
   }
 });
 
+btnRelease.addEventListener('click', () => engine.releaseMarble());
 btnCheck.addEventListener('click', () => engine.checkReading());
 btnReset.addEventListener('click', () => engine.reset());
 

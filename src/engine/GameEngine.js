@@ -241,9 +241,16 @@ export class GameEngine {
     }
   }
 
+  releaseMarble() {
+    this.scene.releaseMarble(this.width);
+  }
+
   reset() {
+    this.micrometer.isLocked = false;
     this.micrometer.setReadingMm(0);
+    this.scene.resetComponents();
     this.state.setState({
+      isLocked: false,
       readingMm: this.micrometer.getReadingMm(),
       feedback: null,
     });

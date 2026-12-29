@@ -15,6 +15,32 @@ export class GondolaScene {
     this.mirrorAnglesDeg = [45, 135, 90, 0];
   }
 
+  releaseMarble(width) {
+    const colors = ['#38bdf8', '#f59e0b', '#22c55e', '#a855f7'];
+    const color = colors[this.marbles.length % colors.length];
+    this.marbles.push({
+      x: width * 0.14,
+      y: 90,
+      vx: 110,
+      vy: 0,
+      r: 9,
+      angle: 0,
+      color,
+    });
+    if (this.marbles.length > 8) {
+      this.marbles.shift();
+    }
+  }
+
+  resetComponents() {
+    this.mirrorAnglesDeg = [45, 135, 90, 0];
+    this.mirrorFlashes = [0, 0, 0, 0];
+    this.marbles = [
+      { x: 140, y: 120, vx: 95, vy: 0, r: 9, angle: 0, color: '#38bdf8' },
+      { x: 760, y: 140, vx: -85, vy: 0, r: 9, angle: 0, color: '#f59e0b' },
+    ];
+  }
+
   toggleMirror(index) {
     if (index < 0 || index >= this.mirrorAnglesDeg.length) return null;
     this.mirrorAnglesDeg[index] = (this.mirrorAnglesDeg[index] + 45) % 360;

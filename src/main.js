@@ -2,11 +2,15 @@ import { GameState } from './state/GameState.js';
 import { GameEngine } from './engine/GameEngine.js';
 
 const canvas = document.getElementById('gameCanvas');
+const levelValueEl = document.getElementById('level-value');
 const targetValueEl = document.getElementById('target-value');
 const currentReadingEl = document.getElementById('current-reading');
 const calibratedValueEl = document.getElementById('calibrated-value');
 const screwRotationEl = document.getElementById('screw-rotation');
 const bridgeStatusEl = document.getElementById('bridge-status');
+const marblePosEl = document.getElementById('marble-pos');
+const windIntensityEl = document.getElementById('wind-intensity');
+const progressBarEl = document.getElementById('progress-bar');
 const scoreValueEl = document.getElementById('score-value');
 const feedbackBannerEl = document.getElementById('feedback-banner');
 const tutorialCardEl = document.getElementById('tutorial-card');
@@ -26,9 +30,14 @@ state.subscribe((snapshot) => {
 
   const nodeLabel =
     snapshot.calibrationNodes.length > 1
-      ? ` (Node ${snapshot.nodeIndex + 1}/${snapshot.calibrationNodes.length})`
+      ? ` (${snapshot.nodeIndex + 1}/${snapshot.calibrationNodes.length})`
       : '';
+  levelValueEl.textContent = `${Math.min(snapshot.level, 5)} / 5`;
   targetValueEl.textContent = `${snapshot.targetMm.toFixed(2)} mm${nodeLabel}`;
+  const progressPct = Math.round(
+    (snapshot.nodeIndex / Math.max(1, snapshot.calibrationNodes.length)) * 100
+  );
+  progressBarEl.style.width = `${progressPct}%`;
   currentReadingEl.textContent = `${snapshot.readingMm.toFixed(2)} mm`;
   calibratedValueEl.textContent = `${calibrated.toFixed(2)} mm`;
   screwRotationEl.textContent = `${screwDeg}°`;
@@ -65,5 +74,16 @@ state.subscribe((snapshot) => {
 btnRelease.addEventListener('click', () => engine.releaseMarble());
 btnCheck.addEventListener('click', () => engine.checkReading());
 btnReset.addEventListener('click', () => engine.reset());
+
+// Lightweight telemetry poll for live marble position & wind intensity
+setInterval(() => {
+  const leadMarble = engine.scene.marbles[0];
+  if (leadMarble) {
+    marblePosEl.textContent = `${Math.round(leadMarble.x)}, ${Math.round(leadMarble.y)}`;
+  }
+  const windPct = Math.round(Math.abs(engine.scene.windForce) * 100);
+  const windDir = engine.scene.windForce >= 0 ? '→' : '←';
+  windIntensityEl.textContent = `${windDir} ${windPct}%`;
+}, 100);
 
 engine.start();

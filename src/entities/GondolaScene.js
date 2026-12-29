@@ -9,6 +9,37 @@ export class GondolaScene {
       { x: 760, y: 140, vx: -85, vy: 0, r: 9, angle: 0, color: '#f59e0b' },
     ];
     this.mirrorFlashes = [0, 0];
+    this.mirrorAnglesDeg = [45, 135];
+  }
+
+  toggleMirror(index) {
+    if (index < 0 || index >= this.mirrorAnglesDeg.length) return null;
+    this.mirrorAnglesDeg[index] = (this.mirrorAnglesDeg[index] + 45) % 360;
+    this.mirrorFlashes[index] = 1;
+    return this.mirrorAnglesDeg[index];
+  }
+
+  hitTestMirrorSwitch(canvasX, canvasY, width, height) {
+    const switches = this._getMirrorSwitches(width, height);
+    for (let i = 0; i < switches.length; i++) {
+      const sw = switches[i];
+      if (
+        canvasX >= sw.x &&
+        canvasX <= sw.x + sw.w &&
+        canvasY >= sw.y &&
+        canvasY <= sw.y + sw.h
+      ) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  _getMirrorSwitches(width, height) {
+    return [
+      { x: width * 0.03, y: height * 0.63, w: 46, h: 20 },
+      { x: width * 0.97 - 46, y: height * 0.63, w: 46, h: 20 },
+    ];
   }
 
   setMicrometerReading(readingMm, targetMm = readingMm, toleranceMm = 0.01) {
@@ -41,24 +72,26 @@ export class GondolaScene {
       { x: width * 0.14, y: height * 0.7 - 10, r: 12, spinSpeed: 2.2 },
       { x: width * 0.86, y: height * 0.7 - 10, r: 12, spinSpeed: -2.2 },
     ];
-    const mirrors = [
-      {
-        x1: width * 0.04,
-        y1: height * 0.52,
-        x2: width * 0.1,
-        y2: height * 0.62,
-        flash: this.mirrorFlashes[0],
-        index: 0,
-      },
-      {
-        x1: width * 0.9,
-        y1: height * 0.62,
-        x2: width * 0.96,
-        y2: height * 0.52,
-        flash: this.mirrorFlashes[1],
-        index: 1,
-      },
+    const mirrorCenters = [
+      { cx: width * 0.07, cy: height * 0.56, halfLen: 34 },
+      { cx: width * 0.93, cy: height * 0.56, halfLen: 34 },
     ];
+    const mirrors = mirrorCenters.map((mc, index) => {
+      const rad = (this.mirrorAnglesDeg[index] * Math.PI) / 180;
+      const dx = Math.cos(rad) * mc.halfLen;
+      const dy = Math.sin(rad) * mc.halfLen;
+      return {
+        cx: mc.cx,
+        cy: mc.cy,
+        x1: mc.cx - dx,
+        y1: mc.cy - dy,
+        x2: mc.cx + dx,
+        y2: mc.cy + dy,
+        angleDeg: this.mirrorAnglesDeg[index],
+        flash: this.mirrorFlashes[index],
+        index,
+      };
+    });
 
     return { floorY, rects: [...platforms, bridge], sheaves, mirrors };
   }
@@ -298,13 +331,31 @@ export class GondolaScene {
 
   _drawMirrorPanels(ctx, width, height) {
     const { mirrors } = this.getColliders(width, height);
-    for (const m of mirrors) {
+    const switches = this._getMirrorSwitches(width, height);
+
+    for (let i = 0; i < mirrors.length; i++) {
+      const m = mirrors[i];
+      const sw = switches[i];
+
+      // Mirror panel
       ctx.strokeStyle = m.flash > 0 ? '#f8fafc' : '#7dd3fc';
-      ctx.lineWidth = m.flash > 0 ? 5 : 3;
+      ctx.lineWidth = m.flash > 0 ? 5 : 3.5;
       ctx.beginPath();
       ctx.moveTo(m.x1, m.y1);
       ctx.lineTo(m.x2, m.y2);
       ctx.stroke();
+
+      // Associated toggle switch
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(sw.x, sw.y, sw.w, sw.h);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(sw.x, sw.y, sw.w, sw.h);
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 10px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${m.angleDeg}°`, sw.x + sw.w * 0.5, sw.y + 13);
     }
   }
 

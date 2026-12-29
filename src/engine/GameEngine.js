@@ -57,12 +57,22 @@ export class GameEngine {
     this.canvas.addEventListener('pointerdown', (e) => {
       if (this.state.getState().status !== 'playing') return;
       const rect = this.canvas.getBoundingClientRect();
-      const hit = this.micrometer.hitTest(
-        e.clientX - rect.left,
-        e.clientY - rect.top,
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+
+      const mirrorIdx = this.scene.hitTestMirrorSwitch(
+        px,
+        py,
         this.width,
         this.height
       );
+      if (mirrorIdx !== -1) {
+        const angle = this.scene.toggleMirror(mirrorIdx);
+        this._showFeedback(`Mirror ${mirrorIdx + 1} rotated to ${angle}°`, 'success');
+        return;
+      }
+
+      const hit = this.micrometer.hitTest(px, py, this.width, this.height);
 
       if (hit === 'lockSwitch') {
         const isLocked = this.micrometer.toggleLock();
@@ -90,14 +100,13 @@ export class GameEngine {
     this.canvas.addEventListener('pointermove', (e) => {
       const rect = this.canvas.getBoundingClientRect();
       if (!this.isDragging) {
-        const hit = this.micrometer.hitTest(
-          e.clientX - rect.left,
-          e.clientY - rect.top,
-          this.width,
-          this.height
-        );
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        const hit = this.micrometer.hitTest(px, py, this.width, this.height);
+        const mirrorHit =
+          this.scene.hitTestMirrorSwitch(px, py, this.width, this.height) !== -1;
         this.micrometer.hoveredPart = hit;
-        this.canvas.style.cursor = hit ? 'pointer' : 'grab';
+        this.canvas.style.cursor = hit || mirrorHit ? 'pointer' : 'grab';
         return;
       }
 

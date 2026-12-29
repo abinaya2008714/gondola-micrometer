@@ -222,10 +222,15 @@ export class GameEngine {
   }
 
   update(dt) {
-    this.scene.setMicrometerReading(this.micrometer.getReadingMm());
+    const { targetMm, toleranceMm, status } = this.state.getState();
+    this.scene.setMicrometerReading(
+      this.micrometer.getReadingMm(),
+      targetMm,
+      toleranceMm
+    );
     this.scene.update(dt);
     this._updateMarbles(dt);
-    if (this.state.getState().status !== 'playing') return;
+    if (status !== 'playing') return;
 
     let dir = 0;
     if (this.activeKeys.has('ArrowRight') || this.activeKeys.has('ArrowUp')) dir += 1;
@@ -252,9 +257,21 @@ export class GameEngine {
       marble.vy += gravity * dt;
       marble.x += marble.vx * dt;
       marble.y += marble.vy * dt;
+      marble.angle = (marble.angle || 0) + (marble.vx / marble.r) * dt;
 
       for (const rect of rects) {
-        CollisionSystem.resolveRect(marble, rect);
+        const hit = CollisionSystem.resolveRect(marble, rect);
+        // Apply momentum boost on aligned narrow bridge (last rect in rects)
+        if (hit && rect === rects[rects.length - 1]) {
+          if (this.scene.isBridgeAligned) {
+            const minCruise = 110;
+            if (Math.abs(marble.vx) < minCruise) {
+              marble.vx = (marble.vx >= 0 ? 1 : -1) * minCruise;
+            }
+          } else {
+            marble.vx *= 0.96;
+          }
+        }
       }
       for (const sheave of sheaves) {
         CollisionSystem.resolveSheave(marble, sheave);

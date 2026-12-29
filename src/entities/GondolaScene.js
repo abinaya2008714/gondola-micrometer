@@ -3,17 +3,19 @@ export class GondolaScene {
     this.time = 0;
     this.bridgeOffsetY = 0;
     this.sheaveAngle = 0;
+    this.isBridgeAligned = false;
     this.marbles = [
-      { x: 140, y: 120, vx: 95, vy: 0, r: 9, color: '#38bdf8' },
-      { x: 760, y: 140, vx: -85, vy: 0, r: 9, color: '#f59e0b' },
+      { x: 140, y: 120, vx: 95, vy: 0, r: 9, angle: 0, color: '#38bdf8' },
+      { x: 760, y: 140, vx: -85, vy: 0, r: 9, angle: 0, color: '#f59e0b' },
     ];
     this.mirrorFlashes = [0, 0];
   }
 
-  setMicrometerReading(readingMm) {
+  setMicrometerReading(readingMm, targetMm = readingMm, toleranceMm = 0.01) {
     // Map 0..25 mm to vertical bridge travel (-50px to +50px) and sheave rotation
     this.bridgeOffsetY = (12.5 - readingMm) * 4;
     this.sheaveAngle = readingMm * 0.8;
+    this.isBridgeAligned = Math.abs(readingMm - targetMm) <= toleranceMm;
   }
 
   update(dt) {
@@ -308,13 +310,22 @@ export class GondolaScene {
 
   _drawRollingMarbles(ctx) {
     for (const m of this.marbles) {
+      ctx.save();
+      ctx.translate(m.x, m.y);
+      ctx.rotate(m.angle || 0);
       ctx.fillStyle = m.color;
       ctx.beginPath();
-      ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+      ctx.arc(0, 0, m.r, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = '#f8fafc';
       ctx.lineWidth = 1.5;
       ctx.stroke();
+      // Rolling indicator stripe
+      ctx.beginPath();
+      ctx.moveTo(-m.r * 0.6, 0);
+      ctx.lineTo(m.r * 0.6, 0);
+      ctx.stroke();
+      ctx.restore();
     }
   }
 }

@@ -296,6 +296,22 @@ export class GameEngine {
     this.scene.releaseMarble(this.width);
   }
 
+  startLevel(level = 1) {
+    this.micrometer.isLocked = false;
+    this.micrometer.setReadingMm(0);
+    this.scene.resetComponents();
+    this.state.setState({
+      status: 'playing',
+      level,
+      tutorialStep: level === 1 ? 1 : 0,
+      failedAttempts: 0,
+      isLocked: false,
+      readingMm: 0,
+      feedback: null,
+    });
+    this.nextChallenge();
+  }
+
   restartGame() {
     this.micrometer.isLocked = false;
     this.micrometer.setReadingMm(0);

@@ -282,6 +282,36 @@ body {
   border: 1px solid var(--border-subtle);
 }
 
+.modal-summary.hidden {
+  display: none;
+}
+
+.menu-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.level-select {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.level-buttons {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.level-btn {
+  padding: 0.35rem 0.65rem;
+  font-size: 0.8rem;
+}
+
 .hud-bottom {
   padding: 0.5rem 1.25rem;
   background-color: var(--bg-panel);

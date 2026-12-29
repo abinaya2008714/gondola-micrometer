@@ -84,6 +84,35 @@
           <button id="btn-restart" class="btn btn-primary" type="button">Instant Restart</button>
         </div>
       </div>
+      <div id="main-menu" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+        <div class="modal-card menu-card">
+          <span class="badge">G0884</span>
+          <h2 id="menu-title">Gondola Micrometer</h2>
+          <p class="modal-message">
+            Calibrate metric screw thimbles, align narrow tramway bridges, and master crosswind physics.
+          </p>
+          <div class="menu-actions">
+            <button id="btn-play" class="btn btn-primary" type="button">Play</button>
+            <button id="btn-instructions" class="btn btn-secondary" type="button">Instructions</button>
+            <button id="btn-menu-restart" class="btn btn-secondary" type="button">Instant Restart</button>
+          </div>
+          <div class="level-select">
+            <span class="stat-label">Level Progression</span>
+            <div class="level-buttons">
+              <button class="btn btn-secondary level-btn" data-level="1" type="button">L1</button>
+              <button class="btn btn-secondary level-btn" data-level="2" type="button">L2</button>
+              <button class="btn btn-secondary level-btn" data-level="3" type="button">L3</button>
+              <button class="btn btn-secondary level-btn" data-level="4" type="button">L4</button>
+              <button class="btn btn-secondary level-btn" data-level="5" type="button">L5</button>
+            </div>
+          </div>
+          <div id="instructions-panel" class="modal-summary hidden">
+            <div><strong>1. Adjust Thimble:</strong> Drag the thimble/dial, scroll, or use Arrow Keys.</div>
+            <div><strong>2. Align Bridge:</strong> Match the target reading to stabilize the narrow bridge.</div>
+            <div><strong>3. Mirrors &amp; Marbles:</strong> Toggle 45° mirror switches and release marbles.</div>
+          </div>
+        </div>
+      </div>
     </main>
 
     <footer class="hud-bottom">

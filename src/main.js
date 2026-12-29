@@ -20,6 +20,12 @@ const endTitleEl = document.getElementById('end-title');
 const endMessageEl = document.getElementById('end-message');
 const endSummaryEl = document.getElementById('end-summary');
 const btnRestart = document.getElementById('btn-restart');
+const mainMenuEl = document.getElementById('main-menu');
+const btnPlay = document.getElementById('btn-play');
+const btnInstructions = document.getElementById('btn-instructions');
+const btnMenuRestart = document.getElementById('btn-menu-restart');
+const instructionsPanelEl = document.getElementById('instructions-panel');
+const levelBtns = document.querySelectorAll('.level-btn');
 const btnRelease = document.getElementById('btn-release');
 const btnCheck = document.getElementById('btn-check');
 const btnReset = document.getElementById('btn-reset');
@@ -93,8 +99,22 @@ state.subscribe((snapshot) => {
   } else {
     endModalEl.className = 'modal-overlay hidden';
   }
+
+  mainMenuEl.className =
+    snapshot.status === 'menu' ? 'modal-overlay' : 'modal-overlay hidden';
 });
 
+btnPlay.addEventListener('click', () => engine.startLevel(1));
+btnInstructions.addEventListener('click', () => {
+  instructionsPanelEl.classList.toggle('hidden');
+});
+btnMenuRestart.addEventListener('click', () => engine.restartGame());
+for (const btn of levelBtns) {
+  btn.addEventListener('click', () => {
+    const lvl = Number(btn.dataset.level) || 1;
+    engine.startLevel(lvl);
+  });
+}
 btnRestart.addEventListener('click', () => engine.restartGame());
 btnRelease.addEventListener('click', () => engine.releaseMarble());
 btnCheck.addEventListener('click', () => engine.checkReading());

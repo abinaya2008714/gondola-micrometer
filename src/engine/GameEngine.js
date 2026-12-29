@@ -180,6 +180,7 @@ export class GameEngine {
   }
 
   update(dt) {
+    this.scene.update(dt);
     if (this.state.getState().status !== 'playing') return;
 
     let dir = 0;

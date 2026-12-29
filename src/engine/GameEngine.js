@@ -68,7 +68,10 @@ export class GameEngine {
       );
       if (mirrorIdx !== -1) {
         const angle = this.scene.toggleMirror(mirrorIdx);
-        this._showFeedback(`Mirror ${mirrorIdx + 1} rotated to ${angle}°`, 'success');
+        this._showFeedback(
+          `Mirror ${mirrorIdx + 1} rotated +45° to ${angle}° — reflection normal updated.`,
+          'success'
+        );
         return;
       }
 
@@ -86,7 +89,12 @@ export class GameEngine {
 
       if (hit === 'ratchet') {
         if (this.micrometer.adjustMm(0.01)) {
-          this.state.setState({ readingMm: this.micrometer.getReadingMm() });
+          const reading = this.micrometer.getReadingMm();
+          this.state.setState({ readingMm: reading });
+          this._showFeedback(
+            `Ratchet +0.01 mm (${Math.round(reading * 720)}° screw rotation).`,
+            'success'
+          );
         }
         return;
       }
@@ -253,8 +261,16 @@ export class GameEngine {
         streak: 0,
         failedAttempts: failedAttempts + 1,
       });
+      const direction =
+        current < targetMm
+          ? 'Open the thimble (turn right / +)'
+          : 'Close the thimble (turn left / -)';
+      const windNote =
+        Math.abs(this.scene.windForce) > 0.7
+          ? ' Watch crosswind cable sway!'
+          : '';
       this._showFeedback(
-        `Off by ${diff.toFixed(2)} mm. Adjust the thimble and try again.`,
+        `Off by ${diff.toFixed(2)} mm (${current.toFixed(2)} vs ${targetMm.toFixed(2)} mm). ${direction}.${windNote}`,
         'error'
       );
     }

@@ -199,41 +199,60 @@ export class GameEngine {
   }
 
   checkReading() {
-    const { targetMm, toleranceMm, score, streak } = this.state.getState();
+    const {
+      targetMm,
+      toleranceMm,
+      score,
+      streak,
+      failedAttempts,
+      level,
+      calibrationNodes,
+      nodeIndex,
+    } = this.state.getState();
     const current = this.micrometer.getReadingMm();
     const diff = Math.abs(current - targetMm);
 
     if (diff <= toleranceMm) {
       const nextStreak = streak + 1;
-      const { level, calibrationNodes, nodeIndex } = this.state.getState();
+      const accuracyBonus = diff === 0 ? 150 : 100;
+      const streakBonus = Math.min(nextStreak * 25, 150);
+      const marbleBonus = this.scene.marbles.length * 15;
       const nextNode = nodeIndex + 1;
 
       if (nextNode < calibrationNodes.length) {
+        const gained = accuracyBonus + streakBonus + marbleBonus;
         this.state.setState({
-          score: score + 100,
+          score: score + gained,
           streak: nextStreak,
           nodeIndex: nextNode,
           targetMm: calibrationNodes[nextNode],
         });
         this._showFeedback(
-          `Node ${nextNode}/${calibrationNodes.length} calibrated! (+100 pts)`,
+          `Node ${nextNode}/${calibrationNodes.length} calibrated! (+${gained} pts)`,
           'success'
         );
       } else {
+        const flawlessBonus = failedAttempts === 0 ? 200 : 0;
+        const gained = accuracyBonus + streakBonus + marbleBonus + flawlessBonus;
         this.state.setState({
-          score: score + 100,
+          score: score + gained,
           streak: nextStreak,
+          failedAttempts: 0,
           level: level + 1,
           tutorialStep: 0,
         });
+        const flawlessTag = flawlessBonus > 0 ? ' [Flawless +200]' : '';
         this._showFeedback(
-          `Level ${level} complete! ${current.toFixed(2)} mm (+100 pts)`,
+          `Level ${level} complete! (+${gained} pts)${flawlessTag}`,
           'success'
         );
         this.nextChallenge();
       }
     } else {
-      this.state.setState({ streak: 0 });
+      this.state.setState({
+        streak: 0,
+        failedAttempts: failedAttempts + 1,
+      });
       this._showFeedback(
         `Off by ${diff.toFixed(2)} mm. Adjust the thimble and try again.`,
         'error'

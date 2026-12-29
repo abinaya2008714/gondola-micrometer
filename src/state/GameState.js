@@ -8,6 +8,7 @@ export class GameState {
       nodeIndex: 0,
       score: 0,
       streak: 0,
+      failedAttempts: 0,
       targetMm: 0,
       readingMm: 0,
       calibrationOffsetMm: 0,

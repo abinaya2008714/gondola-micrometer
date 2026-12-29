@@ -286,9 +286,17 @@ export class GondolaScene {
     ctx.lineTo(rightX, deckY);
     ctx.stroke();
 
-    // Bridge deck
-    ctx.fillStyle = '#475569';
+    // Bridge deck (glows green when aligned)
+    ctx.save();
+    if (this.isBridgeAligned) {
+      ctx.shadowColor = '#22c55e';
+      ctx.shadowBlur = 12;
+      ctx.fillStyle = '#22c55e';
+    } else {
+      ctx.fillStyle = '#475569';
+    }
     ctx.fillRect(leftX, deckY, rightX - leftX, 8);
+    ctx.restore();
 
     // Handrail & vertical suspension cables
     ctx.strokeStyle = '#94a3b8';

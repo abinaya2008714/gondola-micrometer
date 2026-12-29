@@ -154,6 +154,17 @@ export class Micrometer {
     ctx.lineWidth = thimbleHighlight ? 3 : 2;
     ctx.strokeRect(thimbleX, -32, 110, 64);
 
+    // Animated rotating thimble graduations
+    const rotOffset = ((this.readingMm * 2) % 1) * 16;
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+    ctx.lineWidth = 1;
+    for (let gy = -24 + (rotOffset % 8); gy <= 24; gy += 8) {
+      ctx.beginPath();
+      ctx.moveTo(thimbleX + 6, gy);
+      ctx.lineTo(thimbleX + 24, gy);
+      ctx.stroke();
+    }
+
     // Adjustable Micrometer Dial
     const dialCx = thimbleX + 55;
     const dialCy = 0;

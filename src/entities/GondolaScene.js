@@ -11,8 +11,8 @@ export class GondolaScene {
       { x: 140, y: 120, vx: 95, vy: 0, r: 9, angle: 0, color: '#38bdf8' },
       { x: 760, y: 140, vx: -85, vy: 0, r: 9, angle: 0, color: '#f59e0b' },
     ];
-    this.mirrorFlashes = [0, 0];
-    this.mirrorAnglesDeg = [45, 135];
+    this.mirrorFlashes = [0, 0, 0, 0];
+    this.mirrorAnglesDeg = [45, 135, 90, 0];
   }
 
   toggleMirror(index) {
@@ -39,10 +39,17 @@ export class GondolaScene {
   }
 
   _getMirrorSwitches(width, height) {
-    return [
+    const switches = [
       { x: width * 0.03, y: height * 0.63, w: 46, h: 20 },
       { x: width * 0.97 - 46, y: height * 0.63, w: 46, h: 20 },
     ];
+    if (this.level >= 5) {
+      switches.push(
+        { x: width * 0.28, y: height * 0.45, w: 46, h: 20 },
+        { x: width * 0.72 - 46, y: height * 0.45, w: 46, h: 20 }
+      );
+    }
+    return switches;
   }
 
   setMicrometerReading(readingMm, targetMm = readingMm, toleranceMm = 0.01) {
@@ -55,15 +62,15 @@ export class GondolaScene {
   update(dt, windScale = 1, level = 1) {
     this.time += dt;
     this.level = level;
-    if (level >= 3 && this.marbles.length < 3) {
+    if (level >= 5 && this.marbles.length < 4) {
       this.marbles.push({
-        x: 420,
-        y: 110,
-        vx: 115,
+        x: 560,
+        y: 100,
+        vx: -120,
         vy: 0,
         r: 9,
         angle: 0,
-        color: '#22c55e',
+        color: '#a855f7',
       });
     }
     this.windForce =
@@ -120,6 +127,12 @@ export class GondolaScene {
       { cx: width * 0.07, cy: height * 0.56, halfLen: 34 },
       { cx: width * 0.93, cy: height * 0.56, halfLen: 34 },
     ];
+    if (this.level >= 5) {
+      mirrorCenters.push(
+        { cx: width * 0.31, cy: height * 0.39, halfLen: 30 },
+        { cx: width * 0.69, cy: height * 0.39, halfLen: 30 }
+      );
+    }
     const mirrors = mirrorCenters.map((mc, index) => {
       const rad = (this.mirrorAnglesDeg[index] * Math.PI) / 180;
       const dx = Math.cos(rad) * mc.halfLen;

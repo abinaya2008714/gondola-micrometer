@@ -284,8 +284,9 @@ export class GameEngine {
     const readingMm = this.micrometer.getReadingMm();
 
     this.scene.setMicrometerReading(readingMm, targetMm, toleranceMm);
-    // Calm mountain tramway in Level 1, stronger crosswinds in Level 4+
-    const windScale = level === 1 ? 0.25 : level >= 4 ? 1.65 : 1;
+    // Calm mountain tramway in Level 1, stronger crosswinds in Level 4, strong sway in Level 5+
+    const windScale =
+      level === 1 ? 0.25 : level >= 5 ? 2.1 : level === 4 ? 1.65 : 1;
     this.scene.update(dt, windScale, level);
     this._updateMarbles(dt);
 

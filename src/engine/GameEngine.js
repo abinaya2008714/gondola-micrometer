@@ -1,6 +1,7 @@
 import { Micrometer } from '../entities/Micrometer.js';
 import { GondolaScene } from '../entities/GondolaScene.js';
 import { CollisionSystem } from '../physics/CollisionSystem.js';
+import { SoundManager } from '../audio/SoundManager.js';
 
 export class GameEngine {
   constructor({ canvas, state }) {
@@ -22,6 +23,7 @@ export class GameEngine {
 
     this.scene = new GondolaScene();
     this.micrometer = new Micrometer();
+    this.sound = new SoundManager();
 
     this._bindEvents();
     this._observeResize();
@@ -55,6 +57,7 @@ export class GameEngine {
 
   _bindEvents() {
     this.canvas.addEventListener('pointerdown', (e) => {
+      this.sound.startAmbience();
       if (this.state.getState().status !== 'playing') return;
       const rect = this.canvas.getBoundingClientRect();
       const px = e.clientX - rect.left;
@@ -68,6 +71,7 @@ export class GameEngine {
       );
       if (mirrorIdx !== -1) {
         const angle = this.scene.toggleMirror(mirrorIdx);
+        this.sound.playSwitchToggle();
         this._showFeedback(
           `Mirror ${mirrorIdx + 1} rotated +45° to ${angle}° — reflection normal updated.`,
           'success'
@@ -79,6 +83,7 @@ export class GameEngine {
 
       if (hit === 'lockSwitch') {
         const isLocked = this.micrometer.toggleLock();
+        this.sound.playSwitchToggle();
         this.state.setState({ isLocked });
         this._showFeedback(
           isLocked ? 'Spindle locked' : 'Spindle unlocked',
@@ -90,6 +95,7 @@ export class GameEngine {
       if (hit === 'ratchet') {
         if (this.micrometer.adjustMm(0.01)) {
           const reading = this.micrometer.getReadingMm();
+          this.sound.playDialTick();
           this.state.setState({ readingMm: reading });
           this._showFeedback(
             `Ratchet +0.01 mm (${Math.round(reading * 720)}° screw rotation).`,
@@ -229,6 +235,7 @@ export class GameEngine {
 
       if (nextNode < calibrationNodes.length) {
         const gained = accuracyBonus + streakBonus + marbleBonus;
+        this.sound.playCalibrationSuccess();
         this.state.setState({
           score: score + gained,
           streak: nextStreak,
@@ -243,6 +250,7 @@ export class GameEngine {
         const flawlessBonus = failedAttempts === 0 ? 200 : 0;
         const gained = accuracyBonus + streakBonus + marbleBonus + flawlessBonus;
         const isFinalLevel = level >= 5;
+        this.sound.playLevelComplete();
 
         this.state.setState({
           score: score + gained,
@@ -380,6 +388,7 @@ export class GameEngine {
     const windScale =
       level === 1 ? 0.25 : level >= 5 ? 2.1 : level === 4 ? 1.65 : 1;
     this.scene.update(dt, windScale, level);
+    this.sound.setWindIntensity(this.scene.windForce);
     this._updateMarbles(dt);
 
     if (level === 1 && tutorialStep > 0) {
@@ -441,6 +450,7 @@ export class GameEngine {
       for (const mirror of mirrors) {
         if (CollisionSystem.resolveMirror(marble, mirror)) {
           this.scene.mirrorFlashes[mirror.index] = 1;
+          this.sound.playMarbleBounce();
         }
       }
       CollisionSystem.resolveBoundary(marble, this.width, this.height, floorY);

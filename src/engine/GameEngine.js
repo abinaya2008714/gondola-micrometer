@@ -222,6 +222,7 @@ export class GameEngine {
   }
 
   update(dt) {
+    this.scene.setMicrometerReading(this.micrometer.getReadingMm());
     this.scene.update(dt);
     this._updateMarbles(dt);
     if (this.state.getState().status !== 'playing') return;

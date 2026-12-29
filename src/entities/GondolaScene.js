@@ -1,11 +1,19 @@
 export class GondolaScene {
   constructor() {
     this.time = 0;
+    this.bridgeOffsetY = 0;
+    this.sheaveAngle = 0;
     this.marbles = [
       { x: 140, y: 120, vx: 95, vy: 0, r: 9, color: '#38bdf8' },
       { x: 760, y: 140, vx: -85, vy: 0, r: 9, color: '#f59e0b' },
     ];
     this.mirrorFlashes = [0, 0];
+  }
+
+  setMicrometerReading(readingMm) {
+    // Map 0..25 mm to vertical bridge travel (-50px to +50px) and sheave rotation
+    this.bridgeOffsetY = (12.5 - readingMm) * 4;
+    this.sheaveAngle = readingMm * 0.8;
   }
 
   update(dt) {
@@ -23,7 +31,7 @@ export class GondolaScene {
     ];
     const bridge = {
       x: width * 0.22,
-      y: height * 0.74,
+      y: height * 0.74 + this.bridgeOffsetY,
       w: width * 0.56,
       h: 8,
     };
@@ -148,7 +156,17 @@ export class GondolaScene {
   _drawNarrowBridge(ctx, width, height) {
     const leftX = width * 0.22;
     const rightX = width * 0.78;
-    const deckY = height * 0.74;
+    const deckY = height * 0.74 + this.bridgeOffsetY;
+
+    // Hoist cables from mechanical platform sheaves to bridge ends
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(width * 0.14, height * 0.7 - 10);
+    ctx.lineTo(leftX, deckY);
+    ctx.moveTo(width * 0.86, height * 0.7 - 10);
+    ctx.lineTo(rightX, deckY);
+    ctx.stroke();
 
     // Bridge deck
     ctx.fillStyle = '#475569';
@@ -197,13 +215,25 @@ export class GondolaScene {
       ctx.lineWidth = 2;
       ctx.strokeRect(plat.x, plat.y, plat.w, plat.h);
 
-      // Mechanical gear housing
+      // Mechanical cable-sheave wheel (rotates with micrometer dial)
       const gearX = plat.x + plat.w * 0.5;
       const gearY = plat.y - 10;
+      ctx.save();
+      ctx.translate(gearX, gearY);
+      ctx.rotate(this.sheaveAngle);
       ctx.fillStyle = '#64748b';
       ctx.beginPath();
-      ctx.arc(gearX, gearY, 10, 0, Math.PI * 2);
+      ctx.arc(0, 0, 12, 0, Math.PI * 2);
       ctx.fill();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-10, 0);
+      ctx.lineTo(10, 0);
+      ctx.moveTo(0, -10);
+      ctx.lineTo(0, 10);
+      ctx.stroke();
+      ctx.restore();
     }
   }
 

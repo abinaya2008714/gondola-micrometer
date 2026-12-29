@@ -2,6 +2,8 @@ export class GameState {
   constructor() {
     this._state = {
       status: 'playing', // 'playing' | 'paused'
+      level: 1,
+      tutorialStep: 1, // 1: adjust thimble, 2: align bridge, 3: check reading, 0: complete
       score: 0,
       streak: 0,
       targetMm: 0,

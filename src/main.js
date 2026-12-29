@@ -9,6 +9,8 @@ const screwRotationEl = document.getElementById('screw-rotation');
 const bridgeStatusEl = document.getElementById('bridge-status');
 const scoreValueEl = document.getElementById('score-value');
 const feedbackBannerEl = document.getElementById('feedback-banner');
+const tutorialCardEl = document.getElementById('tutorial-card');
+const tutorialTextEl = document.getElementById('tutorial-text');
 const btnCheck = document.getElementById('btn-check');
 const btnReset = document.getElementById('btn-reset');
 
@@ -40,6 +42,18 @@ state.subscribe((snapshot) => {
     feedbackBannerEl.className = `feedback-banner ${snapshot.feedback.type}`;
   } else {
     feedbackBannerEl.className = 'feedback-banner hidden';
+  }
+
+  if (snapshot.level === 1 && snapshot.tutorialStep > 0) {
+    tutorialCardEl.className = 'tutorial-card';
+    const steps = {
+      1: 'Step 1: Drag the Screw Thimble (or use Arrow Keys / Wheel) to move the spindle.',
+      2: `Step 2: Adjust until the bridge status turns ALIGNED (${snapshot.targetMm.toFixed(2)} mm).`,
+      3: 'Step 3: Bridge aligned! Click Check Reading (or press Enter) to complete Level 1.',
+    };
+    tutorialTextEl.textContent = steps[snapshot.tutorialStep] || '';
+  } else {
+    tutorialCardEl.className = 'tutorial-card hidden';
   }
 });
 

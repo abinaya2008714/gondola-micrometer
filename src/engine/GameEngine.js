@@ -163,8 +163,11 @@ export class GameEngine {
   }
 
   nextChallenge() {
-    const steps = Math.floor(Math.random() * 1900) + 100;
-    const targetMm = Number((steps * 0.01).toFixed(2));
+    const { level } = this.state.getState();
+    const targetMm =
+      level === 1
+        ? 12.5
+        : Number(((Math.floor(Math.random() * 1900) + 100) * 0.01).toFixed(2));
     this.state.setState({
       targetMm,
       readingMm: this.micrometer.getReadingMm(),
@@ -178,9 +181,12 @@ export class GameEngine {
 
     if (diff <= toleranceMm) {
       const nextStreak = streak + 1;
+      const { level } = this.state.getState();
       this.state.setState({
         score: score + 100,
         streak: nextStreak,
+        level: level + 1,
+        tutorialStep: 0,
       });
       this._showFeedback(`Exact match! ${current.toFixed(2)} mm (+100 pts)`, 'success');
       this.nextChallenge();
@@ -231,14 +237,24 @@ export class GameEngine {
   }
 
   update(dt) {
-    const { targetMm, toleranceMm, status } = this.state.getState();
-    this.scene.setMicrometerReading(
-      this.micrometer.getReadingMm(),
-      targetMm,
-      toleranceMm
-    );
-    this.scene.update(dt);
+    const { targetMm, toleranceMm, status, level, tutorialStep } =
+      this.state.getState();
+    const readingMm = this.micrometer.getReadingMm();
+
+    this.scene.setMicrometerReading(readingMm, targetMm, toleranceMm);
+    // Calm mountain tramway in Level 1 (gentle wind)
+    this.scene.update(dt, level === 1 ? 0.25 : 1);
     this._updateMarbles(dt);
+
+    if (level === 1 && tutorialStep > 0) {
+      const isAligned = Math.abs(readingMm - targetMm) <= toleranceMm;
+      if (isAligned && tutorialStep !== 3) {
+        this.state.setState({ tutorialStep: 3 });
+      } else if (!isAligned && readingMm > 0 && tutorialStep === 1) {
+        this.state.setState({ tutorialStep: 2 });
+      }
+    }
+
     if (status !== 'playing') return;
 
     let dir = 0;

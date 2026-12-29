@@ -51,10 +51,11 @@ export class GondolaScene {
     this.isBridgeAligned = Math.abs(readingMm - targetMm) <= toleranceMm;
   }
 
-  update(dt) {
+  update(dt, windScale = 1) {
     this.time += dt;
     this.windForce =
-      Math.sin(this.time * 0.9) * 0.65 + Math.sin(this.time * 2.3) * 0.35;
+      (Math.sin(this.time * 0.9) * 0.65 + Math.sin(this.time * 2.3) * 0.35) *
+      windScale;
     this.bridgeSwayY = this.windForce * 6;
     for (let i = 0; i < this.mirrorFlashes.length; i++) {
       this.mirrorFlashes[i] = Math.max(0, this.mirrorFlashes[i] - dt * 3);

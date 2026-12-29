@@ -188,6 +188,37 @@ body {
   color: var(--danger);
 }
 
+.tutorial-card {
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+  max-width: 340px;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background-color: rgba(30, 41, 59, 0.92);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.tutorial-card.hidden {
+  display: none;
+}
+
+.tutorial-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+  font-size: 0.85rem;
+}
+
+.tutorial-text {
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
 .hud-bottom {
   padding: 0.5rem 1.25rem;
   background-color: var(--bg-panel);

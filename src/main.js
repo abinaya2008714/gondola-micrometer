@@ -23,7 +23,11 @@ state.subscribe((snapshot) => {
   const diff = snapshot.targetMm - calibrated;
   const isAligned = Math.abs(diff) <= snapshot.toleranceMm;
 
-  targetValueEl.textContent = `${snapshot.targetMm.toFixed(2)} mm`;
+  const nodeLabel =
+    snapshot.calibrationNodes.length > 1
+      ? ` (Node ${snapshot.nodeIndex + 1}/${snapshot.calibrationNodes.length})`
+      : '';
+  targetValueEl.textContent = `${snapshot.targetMm.toFixed(2)} mm${nodeLabel}`;
   currentReadingEl.textContent = `${snapshot.readingMm.toFixed(2)} mm`;
   calibratedValueEl.textContent = `${calibrated.toFixed(2)} mm`;
   screwRotationEl.textContent = `${screwDeg}°`;

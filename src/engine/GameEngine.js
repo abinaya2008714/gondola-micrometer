@@ -164,12 +164,19 @@ export class GameEngine {
 
   nextChallenge() {
     const { level } = this.state.getState();
-    const targetMm =
+    const nodes =
       level === 1
-        ? 12.5
-        : Number(((Math.floor(Math.random() * 1900) + 100) * 0.01).toFixed(2));
+        ? [12.5]
+        : [
+            Number(((Math.floor(Math.random() * 600) + 200) * 0.01).toFixed(2)),
+            Number(((Math.floor(Math.random() * 600) + 900) * 0.01).toFixed(2)),
+            Number(((Math.floor(Math.random() * 700) + 1600) * 0.01).toFixed(2)),
+          ];
+
     this.state.setState({
-      targetMm,
+      calibrationNodes: nodes,
+      nodeIndex: 0,
+      targetMm: nodes[0],
       readingMm: this.micrometer.getReadingMm(),
     });
   }
@@ -181,15 +188,33 @@ export class GameEngine {
 
     if (diff <= toleranceMm) {
       const nextStreak = streak + 1;
-      const { level } = this.state.getState();
-      this.state.setState({
-        score: score + 100,
-        streak: nextStreak,
-        level: level + 1,
-        tutorialStep: 0,
-      });
-      this._showFeedback(`Exact match! ${current.toFixed(2)} mm (+100 pts)`, 'success');
-      this.nextChallenge();
+      const { level, calibrationNodes, nodeIndex } = this.state.getState();
+      const nextNode = nodeIndex + 1;
+
+      if (nextNode < calibrationNodes.length) {
+        this.state.setState({
+          score: score + 100,
+          streak: nextStreak,
+          nodeIndex: nextNode,
+          targetMm: calibrationNodes[nextNode],
+        });
+        this._showFeedback(
+          `Node ${nextNode}/${calibrationNodes.length} calibrated! (+100 pts)`,
+          'success'
+        );
+      } else {
+        this.state.setState({
+          score: score + 100,
+          streak: nextStreak,
+          level: level + 1,
+          tutorialStep: 0,
+        });
+        this._showFeedback(
+          `Level ${level} complete! ${current.toFixed(2)} mm (+100 pts)`,
+          'success'
+        );
+        this.nextChallenge();
+      }
     } else {
       this.state.setState({ streak: 0 });
       this._showFeedback(

@@ -4,6 +4,8 @@ export class GameState {
       status: 'playing', // 'playing' | 'paused'
       level: 1,
       tutorialStep: 1, // 1: adjust thimble, 2: align bridge, 3: check reading, 0: complete
+      calibrationNodes: [12.5],
+      nodeIndex: 0,
       score: 0,
       streak: 0,
       targetMm: 0,

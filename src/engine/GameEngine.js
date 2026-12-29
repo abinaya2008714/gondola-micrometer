@@ -2,31 +2,59 @@ import { Micrometer } from '../entities/Micrometer.js';
 import { GondolaScene } from '../entities/GondolaScene.js';
 
 export class GameEngine {
-  constructor({ canvas, ui }) {
+  constructor({ canvas, state }) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
-    this.ui = ui;
+    this.state = state;
 
     this.width = 0;
     this.height = 0;
-    this.score = 0;
-    this.targetMm = 0;
+    this.dpr = 1;
+
     this.isDragging = false;
     this.lastPointerX = 0;
+    this.activeKeys = new Set();
+
     this.rafId = null;
+    this.lastFrameTime = 0;
+    this._feedbackTimer = null;
 
     this.scene = new GondolaScene();
     this.micrometer = new Micrometer();
 
     this._bindEvents();
-    this._resize();
+    this._observeResize();
     this.nextChallenge();
   }
 
-  _bindEvents() {
+  _observeResize() {
+    const parent = this.canvas.parentElement;
+    if (typeof ResizeObserver !== 'undefined' && parent) {
+      this._resizeObserver = new ResizeObserver(() => this._resize());
+      this._resizeObserver.observe(parent);
+    }
     window.addEventListener('resize', () => this._resize());
+    this._resize();
+  }
 
+  _resize() {
+    const parent = this.canvas.parentElement;
+    const rect = parent
+      ? parent.getBoundingClientRect()
+      : { width: window.innerWidth, height: window.innerHeight };
+
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.width = Math.max(1, rect.width);
+    this.height = Math.max(1, rect.height);
+
+    this.canvas.width = Math.floor(this.width * this.dpr);
+    this.canvas.height = Math.floor(this.height * this.dpr);
+    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+  }
+
+  _bindEvents() {
     this.canvas.addEventListener('pointerdown', (e) => {
+      if (this.state.getState().status !== 'playing') return;
       this.isDragging = true;
       this.lastPointerX = e.clientX;
       this.canvas.setPointerCapture(e.pointerId);
@@ -37,66 +65,76 @@ export class GameEngine {
       const dx = e.clientX - this.lastPointerX;
       this.lastPointerX = e.clientX;
       this.micrometer.adjustByPixels(dx);
-      this._updateReadingUI();
+      this.state.setState({ readingMm: this.micrometer.getReadingMm() });
     });
 
-    this.canvas.addEventListener('pointerup', (e) => {
+    const endDrag = (e) => {
       this.isDragging = false;
       if (this.canvas.hasPointerCapture(e.pointerId)) {
         this.canvas.releasePointerCapture(e.pointerId);
       }
-    });
+    };
+
+    this.canvas.addEventListener('pointerup', endDrag);
+    this.canvas.addEventListener('pointercancel', endDrag);
 
     this.canvas.addEventListener(
       'wheel',
       (e) => {
         e.preventDefault();
+        if (this.state.getState().status !== 'playing') return;
         const step = e.deltaY > 0 ? -0.01 : 0.01;
         this.micrometer.adjustMm(step);
-        this._updateReadingUI();
+        this.state.setState({ readingMm: this.micrometer.getReadingMm() });
       },
       { passive: false }
     );
 
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
-        this.micrometer.adjustMm(0.01);
-        this._updateReadingUI();
-      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
-        this.micrometer.adjustMm(-0.01);
-        this._updateReadingUI();
+      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+        e.preventDefault();
+        this.activeKeys.add(e.key);
+      } else if (e.key === 'Enter') {
+        this.checkReading();
+      } else if (e.key === 'r' || e.key === 'R') {
+        this.reset();
       }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      this.activeKeys.delete(e.key);
+    });
+
+    window.addEventListener('blur', () => {
+      this.activeKeys.clear();
+      this.isDragging = false;
     });
   }
 
-  _resize() {
-    const rect = this.canvas.parentElement.getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
-    this.width = rect.width;
-    this.height = rect.height;
-    this.canvas.width = Math.floor(rect.width * dpr);
-    this.canvas.height = Math.floor(rect.height * dpr);
-    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-
   nextChallenge() {
-    // Generate a target between 1.00 mm and 20.00 mm in 0.01 mm steps
     const steps = Math.floor(Math.random() * 1900) + 100;
-    this.targetMm = Number((steps * 0.01).toFixed(2));
-    this.ui.targetValueEl.textContent = `${this.targetMm.toFixed(2)} mm`;
-    this._updateReadingUI();
+    const targetMm = Number((steps * 0.01).toFixed(2));
+    this.state.setState({
+      targetMm,
+      readingMm: this.micrometer.getReadingMm(),
+    });
   }
 
   checkReading() {
+    const { targetMm, toleranceMm, score, streak } = this.state.getState();
     const current = this.micrometer.getReadingMm();
-    const diff = Math.abs(current - this.targetMm);
+    const diff = Math.abs(current - targetMm);
 
-    if (diff <= 0.01) {
-      this.score += 100;
-      this.ui.scoreValueEl.textContent = String(this.score);
+    if (diff <= toleranceMm) {
+      const nextStreak = streak + 1;
+      this.state.setState({
+        score: score + 100,
+        streak: nextStreak,
+      });
       this._showFeedback(`Exact match! ${current.toFixed(2)} mm (+100 pts)`, 'success');
       this.nextChallenge();
     } else {
+      this.state.setState({ streak: 0 });
       this._showFeedback(
         `Off by ${diff.toFixed(2)} mm. Adjust the thimble and try again.`,
         'error'
@@ -106,39 +144,64 @@ export class GameEngine {
 
   reset() {
     this.micrometer.setReadingMm(0);
-    this._updateReadingUI();
-    this._hideFeedback();
-  }
-
-  _updateReadingUI() {
-    this.ui.currentReadingEl.textContent = `${this.micrometer.getReadingMm().toFixed(2)} mm`;
+    this.state.setState({
+      readingMm: this.micrometer.getReadingMm(),
+      feedback: null,
+    });
+    clearTimeout(this._feedbackTimer);
   }
 
   _showFeedback(message, type) {
-    const el = this.ui.feedbackBannerEl;
-    el.textContent = message;
-    el.className = `feedback-banner ${type}`;
+    this.state.setState({ feedback: { message, type } });
     clearTimeout(this._feedbackTimer);
-    this._feedbackTimer = setTimeout(() => this._hideFeedback(), 2500);
-  }
-
-  _hideFeedback() {
-    this.ui.feedbackBannerEl.className = 'feedback-banner hidden';
+    this._feedbackTimer = setTimeout(() => {
+      this.state.setState({ feedback: null });
+    }, 2500);
   }
 
   start() {
-    const loop = () => {
+    if (this.rafId !== null) return;
+    this.lastFrameTime = performance.now();
+    const loop = (now) => {
+      const dt = Math.min((now - this.lastFrameTime) / 1000, 0.05);
+      this.lastFrameTime = now;
+      this.update(dt);
       this.render();
       this.rafId = requestAnimationFrame(loop);
     };
     this.rafId = requestAnimationFrame(loop);
   }
 
+  stop() {
+    if (this.rafId !== null) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+  }
+
+  update(dt) {
+    if (this.state.getState().status !== 'playing') return;
+
+    let dir = 0;
+    if (this.activeKeys.has('ArrowRight') || this.activeKeys.has('ArrowUp')) dir += 1;
+    if (this.activeKeys.has('ArrowLeft') || this.activeKeys.has('ArrowDown')) dir -= 1;
+
+    if (dir !== 0) {
+      const speedMmPerSec = 1.5;
+      this.micrometer.adjustMm(dir * speedMmPerSec * dt);
+      const readingMm = this.micrometer.getReadingMm();
+      if (readingMm !== this.state.getState().readingMm) {
+        this.state.setState({ readingMm });
+      }
+    }
+  }
+
   render() {
     const { ctx, width, height } = this;
-    ctx.clearRect(0, 0, width, height);
+    const { targetMm } = this.state.getState();
 
+    ctx.clearRect(0, 0, width, height);
     this.scene.render(ctx, width, height);
-    this.micrometer.render(ctx, width, height, this.targetMm);
+    this.micrometer.render(ctx, width, height, targetMm);
   }
 }

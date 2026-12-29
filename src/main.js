@@ -1,3 +1,4 @@
+import { GameState } from './state/GameState.js';
 import { GameEngine } from './engine/GameEngine.js';
 
 const canvas = document.getElementById('gameCanvas');
@@ -8,14 +9,20 @@ const feedbackBannerEl = document.getElementById('feedback-banner');
 const btnCheck = document.getElementById('btn-check');
 const btnReset = document.getElementById('btn-reset');
 
-const engine = new GameEngine({
-  canvas,
-  ui: {
-    targetValueEl,
-    currentReadingEl,
-    scoreValueEl,
-    feedbackBannerEl,
-  },
+const state = new GameState();
+const engine = new GameEngine({ canvas, state });
+
+state.subscribe((snapshot) => {
+  targetValueEl.textContent = `${snapshot.targetMm.toFixed(2)} mm`;
+  currentReadingEl.textContent = `${snapshot.readingMm.toFixed(2)} mm`;
+  scoreValueEl.textContent = String(snapshot.score);
+
+  if (snapshot.feedback) {
+    feedbackBannerEl.textContent = snapshot.feedback.message;
+    feedbackBannerEl.className = `feedback-banner ${snapshot.feedback.type}`;
+  } else {
+    feedbackBannerEl.className = 'feedback-banner hidden';
+  }
 });
 
 btnCheck.addEventListener('click', () => engine.checkReading());
